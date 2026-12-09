@@ -1,2 +1,8 @@
-Guitar music analyzer (GMA) records sound only for local processing in the app. No sound data is communicated to a server.
-GMA contains Admob advertising, see https://support.google.com/admob/answer/6128543?hl=en for details.
+Guitar Music Analyzer - privacy policy
+
+Guitar Music Analyzer (GMA) uses the microphone only to analyze, on your device, the music you play. Music files you open are also processed on the device. Nothing is sent to a server: the app has no ads, no analytics and no account, and it does not collect or share any personal data.
+
+A recording is only stored when you choose "Save recording", in the location you pick.
+
+Questions: app@dubbeldam.com
+Last updated: 9 December 2026
