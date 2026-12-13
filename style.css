@@ -98,6 +98,17 @@ h2 { font-size: clamp(26px, 3.6vw, 34px); letter-spacing: -.02em; line-height: 1
 .btn:hover { filter: brightness(1.08); }
 .btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
 .btn.ghost:hover { border-color: var(--muted); }
+.store {
+  display: inline-flex; align-items: center; gap: 9px; padding: 7px 16px 7px 12px; border-radius: 10px;
+  background: #000; color: #fff; border: 1px solid #000; text-decoration: none;
+  font-size: 17px; font-weight: 600; line-height: 1.1; letter-spacing: -.01em;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .18); transition: transform .15s, box-shadow .15s;
+}
+.store svg { width: 26px; height: 26px; flex: none; }
+.store span { display: flex; flex-direction: column; }
+.store small { font-size: 10.5px; font-weight: 500; letter-spacing: .02em; opacity: .85; }
+.store:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(0, 0, 0, .25); }
+@media (prefers-color-scheme: dark) { .store { border-color: #5a5f6a; } }
 
 /* History */
 .history { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
