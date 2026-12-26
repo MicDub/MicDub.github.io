@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Dubhits</title>
+<link rel="icon" href="assets/icon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Figtree:wght@500;700&display=swap">
+<style>
+/* Eén scherm: plaat boven, antwoord eronder, knoppen onderaan binnen duimbereik. */
+:root {
+  color-scheme: dark;
+  --ground: #0c4a47;
+  --ground-deep: #083634;
+  --vinyl: #101716;
+  --label: #ff8d6b;
+  --button: #ffd45c;
+  --ink: #0f2422;
+  --text: #f1fbf4;
+  --soft: #a9d3c8;
+  --display: "Bowlby One", "Arial Black", sans-serif;
+  --body: "Figtree", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--ground); color: var(--text); font: 500 1rem/1.4 var(--body);
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+           max(20px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  min-height: 100dvh;
+}
+header { width: 100%; max-width: 60rem; display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+h1 { font: 400 1.25rem/1 var(--display); margin: 0; }
+#count { color: var(--soft); font-variant-numeric: tabular-nums; }
+
+.deck { position: relative; width: min(78vw, 42vh, 26rem); aspect-ratio: 1; flex: none; }
+.ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 1.6; }
+.ring .track { stroke: var(--ground-deep); }
+.ring .bar { stroke: var(--button); stroke-dasharray: 100; stroke-dashoffset: 100; }
+.record {
+  position: absolute; inset: 5%; border-radius: 50%;
+  background:
+    conic-gradient(from 20deg, #fff0 0 8%, #ffffff24 13%, #fff0 18% 50%, #ffffff24 63%, #fff0 68%),
+    repeating-radial-gradient(circle, var(--vinyl) 0 3px, #1d2826 3px 4px);
+  animation: spin 1.8s linear infinite paused;
+}
+.playing .record { animation-play-state: running; }
+.label {
+  position: absolute; inset: 31%; border-radius: 50%; background: var(--label); color: var(--ink);
+  display: grid; place-items: center; font: 400 clamp(2rem, 9vh, 4.5rem)/1 var(--display);
+}
+@keyframes spin { to { transform: rotate(1turn); } }
+
+.answer { min-height: 11.5rem; width: 100%; max-width: 44rem; text-align: center; display: grid; align-content: center; gap: .35rem; }
+.answer p { margin: 0; text-wrap: balance; overflow-wrap: anywhere; }
+#year { font: 400 clamp(4rem, 14vh, 7rem)/1 var(--display); color: var(--button); }
+.answer dl { display: inline-grid; grid-template-columns: auto minmax(0, auto); gap: .3rem .9rem; align-items: baseline; margin: .5rem 0 0; text-align: left; }
+.answer dt { color: var(--soft); }
+.answer dd { margin: 0; font-weight: 700; font-size: clamp(1.2rem, 3vh, 1.75rem); line-height: 1.15; overflow-wrap: anywhere; }
+#status { font-size: 1.15rem; color: var(--soft); }
+.revealed #result { animation: drop .35s cubic-bezier(.2, 1.4, .4, 1); }
+@keyframes drop { from { transform: scale(.8); } }
+
+.controls { width: 100%; max-width: 26rem; display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+button {
+  font: 700 1.05rem/1.2 var(--body); min-height: 3.25rem; padding: .5rem 1rem; border-radius: 999px; cursor: pointer;
+  border: 2px solid var(--soft); background: transparent; color: var(--text); touch-action: manipulation;
+}
+#main { grid-column: 1 / -1; min-height: 4.5rem; font: 400 1.4rem/1.1 var(--display); background: var(--button); border-color: var(--button); color: var(--ink); }
+button:hover { background: var(--ground-deep); }
+#main:hover { background: #ffe08a; }
+button:active { transform: translateY(2px); }
+button:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+.idle #pause, .idle #skip, .revealed #skip { visibility: hidden; }
+.revealed #pause { grid-column: 1 / -1; }
+.revealed #skip { display: none; }
+
+@media (max-height: 560px) and (orientation: landscape) {
+  body { display: grid; grid-template-columns: auto 1fr; justify-content: stretch; align-items: center; column-gap: 2rem; row-gap: .5rem; }
+  header { grid-column: 1 / -1; max-width: none; }
+  .deck { grid-row: 2 / 4; width: min(40vw, 70vh); }
+  .answer { min-height: 0; }
+  .controls { justify-self: center; }
+  #year { font-size: 3rem; }
+  #main { min-height: 3.25rem; }
+}
+@media (prefers-reduced-motion: reduce) { .record, .revealed #result { animation: none; } }
+</style>
+</head>
+<body class="idle">
+<header><h1>Dubhits</h1><span id="count"></span></header>
+
+<div class="deck" aria-hidden="true">
+  <svg class="ring" viewBox="0 0 100 100"><circle class="track" cx="50" cy="50" r="49"/><circle class="bar" id="bar" cx="50" cy="50" r="49" pathLength="100"/></svg>
+  <div class="record"><div class="label">?</div></div>
+</div>
+
+<main class="answer" aria-live="polite">
+  <p id="status">Draai aan het rad voor een kleur en start dan een nummer.</p>
+  <div id="result" hidden><p id="year"></p><dl><dt>Titel</dt><dd id="title"></dd><dt>Artiest</dt><dd id="artist"></dd></dl></div>
+</main>
+
+<div class="controls">
+  <button id="main">Draai een nummer</button>
+  <button id="pause">Pauze</button>
+  <button id="skip">Ander nummer</button>
+</div>
+
+<audio id="audio" preload="auto"></audio>
+<script src="songs.js"></script>
+<script>
+const $ = id => document.getElementById(id)
+const audio = $('audio')
+const STORE = 'dubhits-gespeeld'
+let played = new Set()
+try { played = new Set(JSON.parse(localStorage.getItem(STORE)) || []) } catch {}
+let song = null, state = 'idle', retried = false, failures = 0
+
+function setState(next) {
+  state = next
+  document.body.classList.remove('idle', 'guessing', 'revealed')
+  document.body.classList.add(next)
+  $('main').textContent = { idle: 'Draai een nummer', guessing: 'Reveal', revealed: 'Volgend nummer' }[next]
+  $('result').hidden = next !== 'revealed'
+  $('status').hidden = next === 'revealed'
+}
+function showCount() {
+  const n = SONGS.filter(s => played.has(s.id)).length
+  $('count').textContent = `${n} van ${SONGS.length} gespeeld`
+}
+function draw() {
+  let left = SONGS.filter(s => !played.has(s.id))
+  if (!left.length) { played.clear(); left = SONGS.filter(s => s !== song) }
+  song = left[Math.floor(Math.random() * left.length)]
+  played.add(song.id)
+  try { localStorage.setItem(STORE, JSON.stringify([...played])) } catch {}
+  showCount()
+  retried = false
+  setState('guessing')
+  $('status').textContent = 'Luister goed…'
+  audio.src = song.preview
+  play()
+}
+function play() {
+  // Fouten bij het laden komen binnen via het error-event.
+  audio.play().catch(e => {
+    if (e.name === 'NotAllowedError') $('status').textContent = 'Tik op Speel verder om te luisteren.'
+    sync()
+  })
+}
+// iTunes-lookup stuurt geen CORS-header, daarom JSONP.
+function freshPreview(id) {
+  return new Promise((resolve, reject) => {
+    const name = 'itunes' + Date.now()
+    const script = document.createElement('script')
+    window[name] = data => resolve(data.results[0]?.previewUrl)
+    script.onload = () => { script.remove(); delete window[name] }
+    script.onerror = () => { script.remove(); reject(new Error('lookup mislukt')) }
+    script.src = `https://itunes.apple.com/lookup?id=${id}&country=NL&callback=${name}`
+    document.head.append(script)
+  })
+}
+function reveal() {
+  $('year').textContent = song.year
+  $('title').textContent = song.title
+  $('artist').textContent = song.artist
+  setState('revealed')
+}
+function sync() {
+  const playing = !audio.paused && !audio.ended
+  document.body.classList.toggle('playing', playing)
+  $('pause').textContent = playing ? 'Pauze' : audio.ended ? 'Nog een keer' : 'Speel verder'
+}
+
+$('main').onclick = () => state === 'guessing' ? reveal() : draw()
+$('skip').onclick = draw
+$('pause').onclick = () => audio.paused || audio.ended ? play() : audio.pause()
+for (const e of ['play', 'pause', 'ended']) audio.addEventListener(e, sync)
+audio.addEventListener('playing', () => { failures = 0; if (state === 'guessing') $('status').textContent = 'Luister goed…' })
+audio.addEventListener('timeupdate', () => {
+  $('bar').style.strokeDashoffset = 100 - 100 * (audio.currentTime / audio.duration || 0)
+})
+audio.addEventListener('error', async () => {
+  const current = song
+  if (!retried) {
+    // Het bewaarde fragment-adres kan verlopen zijn: vraag een nieuw adres op.
+    retried = true
+    try {
+      const url = await freshPreview(current.id)
+      if (song !== current) return
+      if (url) { audio.src = url; play(); return }
+    } catch {}
+    if (song !== current) return
+  }
+  sync()
+  if (state === 'guessing' && navigator.onLine && ++failures < 4) return draw()
+  $('status').textContent = 'Dit nummer laadt niet. Controleer je internet en kies Ander nummer.'
+})
+showCount()
+</script>
+</body>
+</html>
