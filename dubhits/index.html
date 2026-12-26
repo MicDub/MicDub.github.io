@@ -32,8 +32,8 @@ body {
            max(20px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   min-height: 100dvh;
 }
-header { width: 100%; max-width: 60rem; display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
-h1 { font: 400 1.25rem/1 var(--display); margin: 0; }
+header { width: 100%; max-width: 60rem; display: flex; align-items: center; gap: .75rem; }
+h1 { font: 400 1.25rem/1 var(--display); margin: 0 auto 0 0; }
 #count { color: var(--soft); font-variant-numeric: tabular-nums; }
 
 .deck { position: relative; width: min(78vw, 42vh, 26rem); aspect-ratio: 1; flex: none; }
@@ -75,6 +75,20 @@ button:hover { background: var(--ground-deep); }
 #main:hover { background: #ffe08a; }
 button:active { transform: translateY(2px); }
 button:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+#info { flex: none; width: 2.75rem; min-height: 2.75rem; padding: 0; }
+dialog {
+  width: min(26rem, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto; padding: 1.5rem;
+  border: 0; border-radius: 1.25rem; background: var(--ground-deep); color: var(--text);
+}
+dialog::backdrop { background: #04201fcc; }
+dialog h2 { font: 400 1.25rem/1.2 var(--display); margin: 0 0 1rem; }
+dialog table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+dialog th { font-weight: 500; text-align: left; white-space: nowrap; padding: .3rem .9rem .3rem 0; }
+dialog td:last-child { font-weight: 700; text-align: right; padding-left: .9rem; }
+dialog .share { width: 100%; }
+dialog .share i { display: block; height: .75rem; border-radius: 0 4px 4px 0; background: var(--button); }
+dialog button { width: 100%; margin-top: 1.25rem; }
+dialog button:hover { background: var(--ground); }
 .idle #pause, .idle #skip, .revealed #skip { visibility: hidden; }
 .revealed #pause { grid-column: 1 / -1; }
 .revealed #skip { display: none; }
@@ -82,7 +96,7 @@ button:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
 @media (max-height: 560px) and (orientation: landscape) {
   body { display: grid; grid-template-columns: auto 1fr; justify-content: stretch; align-items: center; column-gap: 2rem; row-gap: .5rem; }
   header { grid-column: 1 / -1; max-width: none; }
-  .deck { grid-row: 2 / 4; width: min(40vw, 70vh); }
+  .deck { grid-row: 2 / 4; width: min(40vw, 62vh); }
   .answer { min-height: 0; }
   .controls { justify-self: center; }
   #year { font-size: 3rem; }
@@ -92,7 +106,7 @@ button:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
 </style>
 </head>
 <body class="idle">
-<header><h1>Dubhits</h1><span id="count"></span></header>
+<header><h1>Dubhits</h1><span id="count"></span><button id="info" aria-label="Info over de nummers" aria-haspopup="dialog">i</button></header>
 
 <div class="deck" aria-hidden="true">
   <svg class="ring" viewBox="0 0 100 100"><circle class="track" cx="50" cy="50" r="49"/><circle class="bar" id="bar" cx="50" cy="50" r="49" pathLength="100"/></svg>
@@ -109,6 +123,12 @@ button:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
   <button id="pause">Pauze</button>
   <button id="skip">Ander nummer</button>
 </div>
+
+<dialog id="about" aria-labelledby="aboutTitle">
+  <h2 id="aboutTitle"></h2>
+  <table><tbody id="decades"></tbody></table>
+  <form method="dialog"><button>Sluiten</button></form>
+</dialog>
 
 <audio id="audio" preload="auto"></audio>
 <script src="songs.js"></script>
@@ -200,6 +220,21 @@ audio.addEventListener('error', async () => {
   if (state === 'guessing' && navigator.onLine && ++failures < 4) return draw()
   $('status').textContent = 'Dit nummer laadt niet. Controleer je internet en kies Ander nummer.'
 })
+$('info').onclick = () => $('about').showModal()
+$('about').onclick = e => { if (e.target === $('about')) $('about').close() }
+
+function showDecades() {
+  const counts = {}
+  for (const s of SONGS) {
+    const decade = Math.floor(s.year / 10) * 10
+    counts[decade] = (counts[decade] || 0) + 1
+  }
+  const max = Math.max(...Object.values(counts))
+  $('aboutTitle').textContent = `${SONGS.length} nummers`
+  $('decades').innerHTML = Object.entries(counts).map(([decade, n]) =>
+    `<tr><th scope="row">${decade}–${+decade + 9}</th><td class="share"><i style="width:${100 * n / max}%"></i></td><td>${n}</td></tr>`).join('')
+}
+showDecades()
 showCount()
 </script>
 </body>
